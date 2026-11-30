@@ -60,7 +60,7 @@
     "@reach/router": "1.3.4",
     "@types/node": "26.6.11",
     "@types/reach__router": "1.3.15",
-    "@types/react": "19.3.0",
+    "@types/react": "19.3.3",
     "@types/react-dom": "19.3.0",
     "axios": "1.21.1",
     "axios-cache-interceptor": "1.13.0",
