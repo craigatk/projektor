@@ -55,7 +55,7 @@
       "js-yaml": "5.5.0"
     },
     "glob": "15.0.0",
-    "minimatch": "11.0.9"
+    "minimatch": "11.0.10"
   },
   "resolutions": {
     "wrap-ansi": "10.0.2",
