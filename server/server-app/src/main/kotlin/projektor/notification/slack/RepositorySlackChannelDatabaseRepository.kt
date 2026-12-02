@@ -4,7 +4,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jooq.DSLContext
 import projektor.database.generated.Tables.REPOSITORY_SLACK_CHANNEL
-import java.time.LocalDateTime
+import projektor.util.nowUtc
 
 class RepositorySlackChannelDatabaseRepository(private val dslContext: DSLContext) : RepositorySlackChannelRepository {
     override suspend fun fetchChannelName(
@@ -33,7 +33,7 @@ class RepositorySlackChannelDatabaseRepository(private val dslContext: DSLContex
             .onConflict(REPOSITORY_SLACK_CHANNEL.REPO_NAME, REPOSITORY_SLACK_CHANNEL.PROJECT_NAME)
             .doUpdate()
             .set(REPOSITORY_SLACK_CHANNEL.CHANNEL_NAME, channelName)
-            .set(REPOSITORY_SLACK_CHANNEL.UPDATED_TIMESTAMP, LocalDateTime.now())
+            .set(REPOSITORY_SLACK_CHANNEL.UPDATED_TIMESTAMP, nowUtc())
             .execute()
 
         Unit

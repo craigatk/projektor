@@ -5,6 +5,7 @@ import projektor.attachment.AttachmentService
 import projektor.server.api.PublicId
 import projektor.testrun.TestRunRepository
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 class AttachmentCleanupService(
     private val cleanupConfig: CleanupConfig,
@@ -17,7 +18,7 @@ class AttachmentCleanupService(
         if (cleanupConfig.attachmentCleanupEnabled) {
             val maxAttachmentAgeDays = cleanupConfig.maxAttachmentAgeDays?.toLong() ?: 0
 
-            val createdBefore = LocalDate.now().minusDays(maxAttachmentAgeDays)
+            val createdBefore = LocalDate.now(ZoneOffset.UTC).minusDays(maxAttachmentAgeDays)
             val testRunsWithAttachmentsToDelete = testRunRepository.findTestRunsCreatedBeforeAndNotPinnedWithAttachments(createdBefore)
 
             val testRunsWithAttachmentsDeleted =

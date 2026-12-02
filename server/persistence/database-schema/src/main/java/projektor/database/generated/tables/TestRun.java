@@ -196,7 +196,7 @@ public class TestRun extends TableImpl<TestRunRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.IDX_TEST_RUN_PUBLIC_ID);
+        return Arrays.asList(Indexes.IDX_TEST_RUN_CREATED_TIMESTAMP, Indexes.IDX_TEST_RUN_PUBLIC_ID);
     }
 
     @Override

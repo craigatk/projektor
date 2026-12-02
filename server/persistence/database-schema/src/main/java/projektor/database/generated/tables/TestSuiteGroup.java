@@ -12,6 +12,7 @@ import org.jooq.Condition;
 import org.jooq.Field;
 import org.jooq.ForeignKey;
 import org.jooq.Identity;
+import org.jooq.Index;
 import org.jooq.InverseForeignKey;
 import org.jooq.Name;
 import org.jooq.Path;
@@ -30,6 +31,7 @@ import org.jooq.impl.DSL;
 import org.jooq.impl.SQLDataType;
 import org.jooq.impl.TableImpl;
 
+import projektor.database.generated.Indexes;
 import projektor.database.generated.Keys;
 import projektor.database.generated.Public;
 import projektor.database.generated.tables.TestRun.TestRunPath;
@@ -148,6 +150,11 @@ public class TestSuiteGroup extends TableImpl<TestSuiteGroupRecord> {
     @Override
     public Schema getSchema() {
         return aliased() ? null : Public.PUBLIC;
+    }
+
+    @Override
+    public List<Index> getIndexes() {
+        return Arrays.asList(Indexes.IDX_TEST_SUITE_GROUP_TEST_RUN_ID);
     }
 
     @Override

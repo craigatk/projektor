@@ -19,7 +19,8 @@ import projektor.server.api.repository.BranchType
 import projektor.server.api.repository.coverage.RepositoryCoverageTimeline
 import projektor.server.api.repository.coverage.RepositoryCoverageTimelineEntry
 import projektor.server.api.repository.coverage.RepositoryCurrentCoverage
-import projektor.util.toInstantInDefaultZone
+import projektor.util.nowUtc
+import projektor.util.toInstantUtc
 import java.math.BigDecimal
 import java.time.Instant
 import java.time.LocalDateTime
@@ -78,7 +79,7 @@ class RepositoryCoverageDatabaseRepository(private val dslContext: DSLContext) :
 
                         RepositoryCoverageTimelineEntry(
                             publicId = record.get(TEST_RUN.PUBLIC_ID),
-                            createdTimestamp = record.get(TEST_RUN.CREATED_TIMESTAMP).toInstantInDefaultZone(),
+                            createdTimestamp = record.get(TEST_RUN.CREATED_TIMESTAMP).toInstantUtc(),
                             coverageStats = coverageStats.toCoverageStats(null),
                         )
                     }
@@ -129,7 +130,7 @@ class RepositoryCoverageDatabaseRepository(private val dslContext: DSLContext) :
             .set(REPOSITORY_CURRENT_COVERAGE.COVERED_PERCENTAGE, coveredPercentage)
             .set(REPOSITORY_CURRENT_COVERAGE.TEST_RUN_PUBLIC_ID, testRunPublicId.id)
             .set(REPOSITORY_CURRENT_COVERAGE.CREATED_TIMESTAMP, createdTimestampLocal)
-            .set(REPOSITORY_CURRENT_COVERAGE.UPDATED_TIMESTAMP, LocalDateTime.now())
+            .set(REPOSITORY_CURRENT_COVERAGE.UPDATED_TIMESTAMP, nowUtc())
             .where(REPOSITORY_CURRENT_COVERAGE.CREATED_TIMESTAMP.lessThan(createdTimestampLocal))
             .execute()
 

@@ -150,7 +150,7 @@ public class CodeCoverageGroup extends TableImpl<CodeCoverageGroupRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.CODE_COVERAGE_GROUP_CODE_COVERAGE_RUN_ID_IDX);
+        return Arrays.asList(Indexes.CODE_COVERAGE_GROUP_CODE_COVERAGE_RUN_ID_IDX, Indexes.IDX_CODE_COVERAGE_GROUP_STATS_ID);
     }
 
     @Override

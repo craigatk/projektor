@@ -10,7 +10,7 @@ import projektor.persistence.objectstore.toStoredPrecision
 import projektor.server.api.PublicId
 import projektor.server.api.error.FailureBodyType
 import projektor.server.api.error.ResultsProcessingFailure
-import java.time.LocalDateTime
+import projektor.util.nowUtc
 import java.time.ZoneOffset
 import java.util.UUID
 
@@ -22,7 +22,7 @@ class ProcessingFailureObjectStoreRepository(private val store: JsonObjectStore)
         failureMessage: String?,
     ): ResultsProcessingFailure =
         withContext(Dispatchers.IO) {
-            val createdTimestamp = LocalDateTime.now().toStoredPrecision()
+            val createdTimestamp = nowUtc().toStoredPrecision()
 
             store.write(
                 ObjectStoreKeys.processingFailure(createdTimestamp.toInstant(ZoneOffset.UTC), publicId, UUID.randomUUID().toString()),

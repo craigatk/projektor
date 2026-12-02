@@ -13,6 +13,7 @@ import projektor.database.generated.tables.CodeCoverageFile;
 import projektor.database.generated.tables.CodeCoverageGroup;
 import projektor.database.generated.tables.CodeCoverageRun;
 import projektor.database.generated.tables.CodeCoverageStats;
+import projektor.database.generated.tables.CodeQualityReport;
 import projektor.database.generated.tables.GitMetadata;
 import projektor.database.generated.tables.GitRepository;
 import projektor.database.generated.tables.PerformanceResults;
@@ -26,6 +27,7 @@ import projektor.database.generated.tables.TestRun;
 import projektor.database.generated.tables.TestRunAttachment;
 import projektor.database.generated.tables.TestRunGroupClaim;
 import projektor.database.generated.tables.TestSuite;
+import projektor.database.generated.tables.TestSuiteGroup;
 
 
 /**
@@ -49,14 +51,19 @@ public class Indexes {
     public static final Index GIT_METADATA_TEST_RUN_ID_IDX = Internal.createIndex(DSL.name("git_metadata_test_run_id_idx"), GitMetadata.GIT_METADATA, new OrderField[] { GitMetadata.GIT_METADATA.TEST_RUN_ID }, false);
     public static final Index GIT_REPOSITORY_ORG_NAME_IDX = Internal.createIndex(DSL.name("git_repository_org_name_idx"), GitRepository.GIT_REPOSITORY, new OrderField[] { GitRepository.GIT_REPOSITORY.ORG_NAME }, false);
     public static final Index IDX_ATTACHMENT_TEST_RUN_ID = Internal.createIndex(DSL.name("idx_attachment_test_run_id"), TestRunAttachment.TEST_RUN_ATTACHMENT, new OrderField[] { TestRunAttachment.TEST_RUN_ATTACHMENT.TEST_RUN_PUBLIC_ID }, false);
+    public static final Index IDX_CODE_COVERAGE_FILE_STATS_ID = Internal.createIndex(DSL.name("idx_code_coverage_file_stats_id"), CodeCoverageFile.CODE_COVERAGE_FILE, new OrderField[] { CodeCoverageFile.CODE_COVERAGE_FILE.STATS_ID }, false);
+    public static final Index IDX_CODE_COVERAGE_GROUP_STATS_ID = Internal.createIndex(DSL.name("idx_code_coverage_group_stats_id"), CodeCoverageGroup.CODE_COVERAGE_GROUP, new OrderField[] { CodeCoverageGroup.CODE_COVERAGE_GROUP.STATS_ID }, false);
+    public static final Index IDX_CODE_QUALITY_REPORT_TEST_RUN_ID = Internal.createIndex(DSL.name("idx_code_quality_report_test_run_id"), CodeQualityReport.CODE_QUALITY_REPORT, new OrderField[] { CodeQualityReport.CODE_QUALITY_REPORT.TEST_RUN_ID }, false);
     public static final Index IDX_RESULTS_PROCESSING_STATUS = Internal.createIndex(DSL.name("idx_results_processing_status"), ResultsProcessing.RESULTS_PROCESSING, new OrderField[] { ResultsProcessing.RESULTS_PROCESSING.STATUS }, false);
     public static final Index IDX_TEST_CASE_DURATION = Internal.createIndex(DSL.name("idx_test_case_duration"), TestCase.TEST_CASE, new OrderField[] { TestCase.TEST_CASE.DURATION }, false);
     public static final Index IDX_TEST_CASE_IDX = Internal.createIndex(DSL.name("idx_test_case_idx"), TestCase.TEST_CASE, new OrderField[] { TestCase.TEST_CASE.IDX }, false);
     public static final Index IDX_TEST_CASE_PASSED = Internal.createIndex(DSL.name("idx_test_case_passed"), TestCase.TEST_CASE, new OrderField[] { TestCase.TEST_CASE.PASSED }, false);
     public static final Index IDX_TEST_CASE_TEST_SUITE_ID = Internal.createIndex(DSL.name("idx_test_case_test_suite_id"), TestCase.TEST_CASE, new OrderField[] { TestCase.TEST_CASE.TEST_SUITE_ID }, false);
     public static final Index IDX_TEST_FAILURE_TEST_CASE_ID = Internal.createIndex(DSL.name("idx_test_failure_test_case_id"), TestFailure.TEST_FAILURE, new OrderField[] { TestFailure.TEST_FAILURE.TEST_CASE_ID }, false);
+    public static final Index IDX_TEST_RUN_CREATED_TIMESTAMP = Internal.createIndex(DSL.name("idx_test_run_created_timestamp"), TestRun.TEST_RUN, new OrderField[] { TestRun.TEST_RUN.CREATED_TIMESTAMP }, false);
     public static final Index IDX_TEST_RUN_GROUP_CLAIM_PUBLIC_ID = Internal.createIndex(DSL.name("idx_test_run_group_claim_public_id"), TestRunGroupClaim.TEST_RUN_GROUP_CLAIM, new OrderField[] { TestRunGroupClaim.TEST_RUN_GROUP_CLAIM.TEST_RUN_PUBLIC_ID }, false);
     public static final Index IDX_TEST_RUN_PUBLIC_ID = Internal.createIndex(DSL.name("idx_test_run_public_id"), TestRun.TEST_RUN, new OrderField[] { TestRun.TEST_RUN.PUBLIC_ID }, false);
+    public static final Index IDX_TEST_SUITE_GROUP_TEST_RUN_ID = Internal.createIndex(DSL.name("idx_test_suite_group_test_run_id"), TestSuiteGroup.TEST_SUITE_GROUP, new OrderField[] { TestSuiteGroup.TEST_SUITE_GROUP.TEST_RUN_ID }, false);
     public static final Index IDX_TEST_SUITE_IDX = Internal.createIndex(DSL.name("idx_test_suite_idx"), TestSuite.TEST_SUITE, new OrderField[] { TestSuite.TEST_SUITE.IDX }, false);
     public static final Index IDX_TEST_SUITE_TEST_RUN_ID = Internal.createIndex(DSL.name("idx_test_suite_test_run_id"), TestSuite.TEST_SUITE, new OrderField[] { TestSuite.TEST_SUITE.TEST_RUN_ID }, false);
     public static final Index PERFORMANCE_RESULTS_PUBLIC_ID_IDX = Internal.createIndex(DSL.name("performance_results_public_id_idx"), PerformanceResults.PERFORMANCE_RESULTS, new OrderField[] { PerformanceResults.PERFORMANCE_RESULTS.TEST_RUN_PUBLIC_ID }, false);

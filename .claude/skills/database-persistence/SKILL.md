@@ -17,6 +17,9 @@ for attachments) — don't conflate the two "persistence" concerns.
 1. Add a new file to `server/persistence/database-schema/src/main/resources/db/migration/`,
    named `V<N>__Description.sql` (next sequential integer, double underscore, no leading
    zeros — check the highest existing `V<N>` first). One logical change per file.
+   **Index every new foreign key column** (`CREATE INDEX ... ON child(parent_id)`) — Postgres doesn't do it
+   automatically, and an unindexed FK makes every cascaded delete of a parent row scan the whole child table
+   (V43 backfilled the ones that were missing; cleanup deletes runs constantly, so this matters).
 2. Regenerate jOOQ code: `./gradlew :server:persistence:database-schema:generateJooq`.
    **The database must be up first** (`docker-compose up -d postgres` at repo root) — the
    task depends on `flywayMigrate`, which runs your new migration against a live Postgres at
@@ -66,12 +69,29 @@ Conventions to follow:
   `package_name`, ...) are fine. For one-to-many results, `groupBy` the rows on the parent's
   ID (see `toTestSuitesWithCases` in `TestSuiteDatabaseRepository`); share select field lists
   and `Record.toX()` mappers between repositories (e.g. `selectTestCase` + `toTestCase`).
-  Convert `LocalDateTime` columns to `Instant` with `toInstantInDefaultZone()`
-  (`projektor.util.JooqUtil`). SimpleFlatMapper was removed (unmaintained, and its bundled
-  ASM can't read Java 25 class files) — don't reintroduce a reflection/bytecode-based mapper.
+  SimpleFlatMapper was removed (unmaintained, and its bundled ASM can't read Java 25 class
+  files) — don't reintroduce a reflection/bytecode-based mapper.
+- **Timestamps are UTC wall-clock time** in `timestamp` (without time zone) columns. Write
+  with `nowUtc()` / `LocalDateTime.ofInstant(instant, ZoneOffset.UTC)`, read with
+  `toInstantUtc()` (both in `projektor.util.JooqUtil`), and compute date cutoffs with
+  `LocalDate.now(ZoneOffset.UTC)`. Never use bare `LocalDateTime.now()` / `LocalDate.now()` or
+  `fetchInto(X::class.java)` into a class with an `Instant` field — both use the JVM's default
+  zone, which shifts times by the server's offset when it isn't UTC. Map such rows explicitly
+  (e.g. `TestRunDatabaseRepository.toTestRunSummary`). The test base classes force the JVM to
+  UTC, where a default-zone conversion gives the right answer by accident — only
+  `NonUtcTimeZoneRepositoryTest` (reads/writes) and `CleanupCutoffTest` (date cutoffs) run in
+  other zones. When adding a query that reads or compares a timestamp, add a case there.
 - Writes: generated **DAOs** (`TestRunDao(configuration)`, `.insert(pojo)`, `.update(pojo)`,
   `.deleteById(...)`, `.fetchOneByPublicId(...)`), not hand-written INSERT/UPDATE DSL, unless
   the operation doesn't map cleanly to a DAO method (e.g. `.onDuplicateKeyUpdate()` upserts).
+- **Batch multi-row writes** — pass a list to `dao.insert(list)` (one JDBC batch) instead of
+  calling `insert` per row, and run several updates with `dslContext.batch(queries)`. When
+  child rows need the parent rows' IDs (suites → cases → failures, stats → coverage files),
+  allocate the parent IDs up front with `dslContext.nextIds("<table>_id_seq", n)` and set them
+  on the POJOs before the batch insert (see `TestRunDatabaseRepository.saveTestSuites`). A
+  single-POJO `dao.insert` populates the generated ID; a batch insert doesn't.
+- Generated `fetchOneBy...`/`fetchOneById` return a nullable platform type — null-check it and
+  throw a descriptive exception rather than letting `.id` NPE.
 - **Multi-step writes must go through a transaction**, and DAOs/queries inside the block must
   be built from the block's `configuration` parameter — not the outer `dslContext` — to
   actually participate:
@@ -117,9 +137,18 @@ can be set to either format directly.
 
 ## Tests: real Postgres, no mocks, no truncation
 
-Two base classes, both hit a real database — there's no in-memory/mocked DB layer:
-- `DatabaseRepositoryTestCase` — repository-level tests.
+Three base classes, all hitting real backing stores — there's no in-memory/mocked DB layer:
+- `DatabaseRepositoryTestCase` — repository-level tests against the database only.
+- `projektor.persistence.RepositoryTestCase` — **contract tests that run against every persistence
+  backend**: an abstract test class per repository with a `*DatabaseTest` and an `*ObjectStoreTest`
+  subclass implementing `createBackend()`. It seeds data only through the repository interfaces
+  (`TestRunGenerator`). Prefer this for new repository behavior, so the database and object-store
+  implementations can't drift apart.
 - `ApplicationTestCase` — full HTTP-level tests (Ktor `testApplication`).
+
+**The full suite needs both Postgres and MinIO running** (`docker-compose up -d postgres objectstorage`).
+With only Postgres up, ~160 object-store-backed tests fail with `ConnectException: Connection refused` —
+that's an environment problem, not a regression; every failure having that same message is the tell.
 
 Each test method gets its **own fresh HikariCP pool** (`@BeforeEach`) pointed at
 `jdbc:postgresql://localhost:5433/projektordb` (`testuser`/`testpass`), overridable via
@@ -159,7 +188,8 @@ for narrow, single-table test setup that doesn't fit the generator's shape.
 
 | Goal | Command |
 |---|---|
-| Start Postgres (+ MinIO) for local dev/codegen | `docker-compose up -d postgres` (add `objectstorage` too if touching attachments) |
+| Start Postgres for jOOQ codegen | `docker-compose up -d postgres` |
+| Start everything the test suite needs | `docker-compose up -d postgres objectstorage` |
 | Regenerate jOOQ after a migration | `./gradlew :server:persistence:database-schema:generateJooq` |
 | Run one repository's tests | `./gradlew :server:server-app:test --tests "projektor.testrun.*"` |
 | Run the full server-app suite | `./gradlew :server:server-app:test` |

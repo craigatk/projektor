@@ -22,7 +22,9 @@ import projektor.server.api.repository.RepositoryTestRunTimelineEntry
 import projektor.telemetry.startSpanWithParent
 import projektor.testcase.TestCaseDatabaseRepository.Companion.selectTestCase
 import projektor.testcase.TestCaseDatabaseRepository.Companion.toTestCase
-import projektor.util.toInstantInDefaultZone
+import projektor.testrun.TestRunDatabaseRepository.Companion.testRunSummaryFieldsToSelect
+import projektor.testrun.TestRunDatabaseRepository.Companion.toTestRunSummary
+import projektor.util.toInstantUtc
 
 class RepositoryTestRunDatabaseRepository(private val dslContext: DSLContext) : RepositoryTestRunRepository {
     private val tracer = GlobalOpenTelemetry.getTracer("projektor.RepositoryTestRunDatabaseRepository")
@@ -49,7 +51,7 @@ class RepositoryTestRunDatabaseRepository(private val dslContext: DSLContext) : 
                     .fetch { record ->
                         RepositoryTestRunTimelineEntry(
                             publicId = record.get(TEST_RUN.PUBLIC_ID),
-                            createdTimestamp = record.get(TEST_RUN.CREATED_TIMESTAMP).toInstantInDefaultZone(),
+                            createdTimestamp = record.get(TEST_RUN.CREATED_TIMESTAMP).toInstantUtc(),
                             cumulativeDuration = record.get(TEST_RUN.CUMULATIVE_DURATION),
                             wallClockDuration = record.get(TEST_RUN.WALL_CLOCK_DURATION),
                             totalTestCount = record.get(TEST_RUN.TOTAL_TEST_COUNT),
@@ -68,34 +70,9 @@ class RepositoryTestRunDatabaseRepository(private val dslContext: DSLContext) : 
         withContext(Dispatchers.IO) {
             val span = tracer.startSpanWithParent("projektor.fetchRepositoryTestRunSummaries")
 
-            /*
-            val totalTestCount: Int,
-    val totalPassingCount: Int,
-    val totalSkippedCount: Int,
-    val totalFailureCount: Int,
-    val passed: Boolean,
-    val cumulativeDuration: BigDecimal,
-    val averageDuration: BigDecimal,
-    val slowestTestCaseDuration: BigDecimal,
-    val createdTimestamp: Instant,
-    val wallClockDuration: BigDecimal?,
-             */
-
             val testRunSummaries =
                 dslContext
-                    .select(TEST_RUN.PUBLIC_ID.`as`("id"))
-                    .select(
-                        TEST_RUN.TOTAL_TEST_COUNT,
-                        TEST_RUN.TOTAL_PASSING_COUNT,
-                        TEST_RUN.TOTAL_SKIPPED_COUNT,
-                        TEST_RUN.TOTAL_FAILURE_COUNT,
-                        TEST_RUN.PASSED,
-                        TEST_RUN.CUMULATIVE_DURATION,
-                        TEST_RUN.AVERAGE_DURATION,
-                        TEST_RUN.SLOWEST_TEST_CASE_DURATION,
-                        TEST_RUN.CREATED_TIMESTAMP,
-                        TEST_RUN.WALL_CLOCK_DURATION,
-                    )
+                    .select(testRunSummaryFieldsToSelect)
                     .from(TEST_RUN)
                     .innerJoin(RESULTS_METADATA).on(TEST_RUN.ID.eq(RESULTS_METADATA.TEST_RUN_ID))
                     .innerJoin(GIT_METADATA).on(TEST_RUN.ID.eq(GIT_METADATA.TEST_RUN_ID))
@@ -105,7 +82,7 @@ class RepositoryTestRunDatabaseRepository(private val dslContext: DSLContext) : 
                     )
                     .orderBy(TEST_RUN.CREATED_TIMESTAMP.desc(), TEST_RUN.ID.desc())
                     .limit(limit)
-                    .fetchInto(TestRunSummary::class.java)
+                    .fetch { it.toTestRunSummary() }
 
             span.end()
 
