@@ -9,7 +9,7 @@ import projektor.database.generated.Tables.TEST_RUN
 import projektor.repository.testrun.RepositoryTestRunDatabaseRepository.Companion.withProjectName
 import projektor.server.api.performance.PerformanceResult
 import projektor.server.api.repository.performance.RepositoryPerformanceTestTimelineEntry
-import projektor.util.toInstantInDefaultZone
+import projektor.util.toInstantUtc
 
 class RepositoryPerformanceDatabaseRepository(private val dslContext: DSLContext) : RepositoryPerformanceRepository {
     override suspend fun fetchTestTimelineEntries(
@@ -38,7 +38,7 @@ class RepositoryPerformanceDatabaseRepository(private val dslContext: DSLContext
                 .fetch { record ->
                     RepositoryPerformanceTestTimelineEntry(
                         publicId = record.get(TEST_RUN.PUBLIC_ID),
-                        createdTimestamp = record.get(TEST_RUN.CREATED_TIMESTAMP).toInstantInDefaultZone(),
+                        createdTimestamp = record.get(TEST_RUN.CREATED_TIMESTAMP).toInstantUtc(),
                         performanceResult =
                             PerformanceResult(
                                 name = record.get(PERFORMANCE_RESULTS.NAME),

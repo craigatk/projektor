@@ -28,6 +28,7 @@ import projektor.server.api.coverage.CoverageFile
 import projektor.server.api.coverage.CoverageStat
 import projektor.server.api.coverage.CoverageStats
 import projektor.util.lockUntilTransactionEnds
+import projektor.util.nextIds
 import java.math.BigDecimal
 
 class CoverageDatabaseRepository(private val dslContext: DSLContext) : CoverageRepository {
@@ -132,7 +133,9 @@ class CoverageDatabaseRepository(private val dslContext: DSLContext) : CoverageR
         newLineStat: CoverageStat,
     ) {
         val codeCoverageStatsDao = CodeCoverageStatsDao(transactionContext.configuration())
-        val existingGroupStats = codeCoverageStatsDao.fetchOneById(coverageGroup.statsId)
+        val existingGroupStats =
+            codeCoverageStatsDao.fetchOneById(coverageGroup.statsId)
+                ?: throw IllegalStateException("Stats ${coverageGroup.statsId} of coverage group ${coverageGroup.id} do not exist")
 
         existingGroupStats.lineCovered = newLineStat.covered
         existingGroupStats.lineMissed = newLineStat.missed
@@ -177,35 +180,43 @@ class CoverageDatabaseRepository(private val dslContext: DSLContext) : CoverageR
         coverageGroup: CodeCoverageGroup,
         configuration: Configuration,
     ) {
-        val codeCoverageFileDao = CodeCoverageFileDao(configuration)
-        val codeCoverageStatsDao = CodeCoverageStatsDao(configuration)
+        // The stats IDs are allocated up front so the stats and files are each inserted in one batch,
+        // rather than two round trips per file while the transaction holds the coverage lock
+        val statsIds = DSL.using(configuration).nextIds("code_coverage_stats_id_seq", coverageReportFiles.size)
 
-        coverageReportFiles.forEach { reportFile ->
-            val reportFileStats = reportFile.stats
+        val fileStatsDBs =
+            coverageReportFiles.mapIndexed { i, reportFile ->
+                val reportFileStats = reportFile.stats
 
-            val fileStats = CodeCoverageStats()
-            fileStats.codeCoverageRunId = coverageRun.id
-            fileStats.statementCovered = reportFileStats.statementStat.covered
-            fileStats.statementMissed = reportFileStats.statementStat.missed
-            fileStats.lineCovered = reportFileStats.lineStat.covered
-            fileStats.lineMissed = reportFileStats.lineStat.missed
-            fileStats.branchCovered = reportFileStats.branchStat.covered
-            fileStats.branchMissed = reportFileStats.branchStat.missed
-            fileStats.scope = "FILE"
-            codeCoverageStatsDao.insert(fileStats)
+                val fileStats = CodeCoverageStats()
+                fileStats.id = statsIds[i]
+                fileStats.codeCoverageRunId = coverageRun.id
+                fileStats.statementCovered = reportFileStats.statementStat.covered
+                fileStats.statementMissed = reportFileStats.statementStat.missed
+                fileStats.lineCovered = reportFileStats.lineStat.covered
+                fileStats.lineMissed = reportFileStats.lineStat.missed
+                fileStats.branchCovered = reportFileStats.branchStat.covered
+                fileStats.branchMissed = reportFileStats.branchStat.missed
+                fileStats.scope = "FILE"
+                fileStats
+            }
 
-            val codeCoverageFile = CodeCoverageFile()
-            codeCoverageFile.codeCoverageRunId = coverageRun.id
-            codeCoverageFile.codeCoverageGroupId = coverageGroup.id
-            codeCoverageFile.statsId = fileStats.id
-            codeCoverageFile.fileName = reportFile.fileName
-            codeCoverageFile.directoryName = reportFile.directoryName
-            codeCoverageFile.filePath = reportFile.filePath
-            codeCoverageFile.missedLines = reportFile.missedLines
-            codeCoverageFile.partialLines = reportFile.partialLines
+        val codeCoverageFileDBs =
+            coverageReportFiles.mapIndexed { i, reportFile ->
+                val codeCoverageFile = CodeCoverageFile()
+                codeCoverageFile.codeCoverageRunId = coverageRun.id
+                codeCoverageFile.codeCoverageGroupId = coverageGroup.id
+                codeCoverageFile.statsId = statsIds[i]
+                codeCoverageFile.fileName = reportFile.fileName
+                codeCoverageFile.directoryName = reportFile.directoryName
+                codeCoverageFile.filePath = reportFile.filePath
+                codeCoverageFile.missedLines = reportFile.missedLines
+                codeCoverageFile.partialLines = reportFile.partialLines
+                codeCoverageFile
+            }
 
-            codeCoverageFileDao.insert(codeCoverageFile)
-        }
+        CodeCoverageStatsDao(configuration).insert(fileStatsDBs)
+        CodeCoverageFileDao(configuration).insert(codeCoverageFileDBs)
     }
 
     /**
@@ -218,55 +229,56 @@ class CoverageDatabaseRepository(private val dslContext: DSLContext) : CoverageR
         coverageRun: CodeCoverageRun,
         coverageGroup: CodeCoverageGroup,
     ) {
-        val currentCoverageFilePaths: List<String> =
+        val currentCoverageFilesByPath: Map<String?, CodeCoverageFile> =
             transactionContext
-                .select(CODE_COVERAGE_FILE.FILE_PATH)
-                .from(CODE_COVERAGE_FILE)
-                .where(CODE_COVERAGE_FILE.CODE_COVERAGE_GROUP_ID.eq(coverageGroup.id))
-                .fetchInto(String::class.java)
+                .selectFrom(CODE_COVERAGE_FILE)
+                .where(
+                    CODE_COVERAGE_FILE.CODE_COVERAGE_RUN_ID.eq(coverageRun.id)
+                        .and(CODE_COVERAGE_FILE.CODE_COVERAGE_GROUP_ID.eq(coverageGroup.id)),
+                )
+                .fetchInto(CodeCoverageFile::class.java)
+                .associateBy { it.filePath }
 
-        val existingCoverageFiles = coverageReportFiles.filter { currentCoverageFilePaths.contains(it.filePath) }
-        val newCoverageFiles = coverageReportFiles.filter { !currentCoverageFilePaths.contains(it.filePath) }
+        val (existingCoverageFiles, newCoverageFiles) =
+            coverageReportFiles.partition {
+                currentCoverageFilesByPath.containsKey(
+                    it.filePath,
+                )
+            }
 
         insertCoverageFiles(newCoverageFiles, coverageRun, coverageGroup, transactionContext.configuration())
 
-        updateCoverageFiles(transactionContext, existingCoverageFiles, coverageRun, coverageGroup)
+        updateCoverageFiles(transactionContext, existingCoverageFiles, currentCoverageFilesByPath)
     }
 
     private fun updateCoverageFiles(
         transactionContext: DSLContext,
         coverageReportFiles: List<CoverageFile>,
-        coverageRun: CodeCoverageRun,
-        coverageGroup: CodeCoverageGroup,
+        currentCoverageFilesByPath: Map<String?, CodeCoverageFile>,
     ) {
-        val codeCoverageFileDao = CodeCoverageFileDao(transactionContext.configuration())
+        // Files without a path can't be matched to the existing file they update, so they're left as they are
+        val updates =
+            coverageReportFiles.filter { it.filePath != null }.flatMap { reportFile ->
+                val codeCoverageFile = currentCoverageFilesByPath.getValue(reportFile.filePath)
 
-        coverageReportFiles.forEach { reportFile ->
-            val codeCoverageFile =
-                transactionContext
-                    .selectFrom(CODE_COVERAGE_FILE)
-                    .where(
-                        CODE_COVERAGE_FILE.FILE_PATH.eq(reportFile.filePath)
-                            .and(CODE_COVERAGE_FILE.CODE_COVERAGE_RUN_ID.eq(coverageRun.id))
-                            .and(CODE_COVERAGE_FILE.CODE_COVERAGE_GROUP_ID.eq(coverageGroup.id)),
-                    )
-                    .fetchOneInto(CodeCoverageFile::class.java)
-
-            if (codeCoverageFile != null) {
-                codeCoverageFile.missedLines = reportFile.missedLines
-                codeCoverageFile.partialLines = arrayOf()
-                codeCoverageFileDao.update(codeCoverageFile)
-
-                transactionContext.update(CODE_COVERAGE_STATS)
-                    .set(CODE_COVERAGE_STATS.LINE_COVERED, reportFile.stats.lineStat.covered)
-                    .set(CODE_COVERAGE_STATS.LINE_MISSED, reportFile.stats.lineStat.missed)
-                    .set(CODE_COVERAGE_STATS.BRANCH_COVERED, 0)
-                    .set(CODE_COVERAGE_STATS.BRANCH_MISSED, 0)
-                    .set(CODE_COVERAGE_STATS.STATEMENT_COVERED, 0)
-                    .set(CODE_COVERAGE_STATS.STATEMENT_MISSED, 0)
-                    .where(CODE_COVERAGE_STATS.ID.eq(codeCoverageFile.statsId))
-                    .execute()
+                listOf(
+                    transactionContext.update(CODE_COVERAGE_FILE)
+                        .set(CODE_COVERAGE_FILE.MISSED_LINES, reportFile.missedLines)
+                        .set(CODE_COVERAGE_FILE.PARTIAL_LINES, arrayOf())
+                        .where(CODE_COVERAGE_FILE.ID.eq(codeCoverageFile.id)),
+                    transactionContext.update(CODE_COVERAGE_STATS)
+                        .set(CODE_COVERAGE_STATS.LINE_COVERED, reportFile.stats.lineStat.covered)
+                        .set(CODE_COVERAGE_STATS.LINE_MISSED, reportFile.stats.lineStat.missed)
+                        .set(CODE_COVERAGE_STATS.BRANCH_COVERED, 0)
+                        .set(CODE_COVERAGE_STATS.BRANCH_MISSED, 0)
+                        .set(CODE_COVERAGE_STATS.STATEMENT_COVERED, 0)
+                        .set(CODE_COVERAGE_STATS.STATEMENT_MISSED, 0)
+                        .where(CODE_COVERAGE_STATS.ID.eq(codeCoverageFile.statsId)),
+                )
             }
+
+        if (updates.isNotEmpty()) {
+            transactionContext.batch(updates).execute()
         }
     }
 

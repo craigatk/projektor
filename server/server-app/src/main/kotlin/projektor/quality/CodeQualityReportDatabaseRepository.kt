@@ -20,16 +20,18 @@ class CodeQualityReportDatabaseRepository(private val dslContext: DSLContext) : 
     ) = withContext(Dispatchers.IO) {
         val testRunId = fetchTestRunId(dslContext, publicId)
 
-        codeQualityReports.forEach { codeQualityReport ->
-            val codeQualityReportDB = CodeQualityReportDB()
-            codeQualityReportDB.testRunId = testRunId
-            codeQualityReportDB.idx = codeQualityReport.idx
-            codeQualityReportDB.contents = codeQualityReport.contents
-            codeQualityReportDB.fileName = codeQualityReport.fileName
-            codeQualityReportDB.groupName = codeQualityReport.groupName
+        val codeQualityReportDBs =
+            codeQualityReports.map { codeQualityReport ->
+                val codeQualityReportDB = CodeQualityReportDB()
+                codeQualityReportDB.testRunId = testRunId
+                codeQualityReportDB.idx = codeQualityReport.idx
+                codeQualityReportDB.contents = codeQualityReport.contents
+                codeQualityReportDB.fileName = codeQualityReport.fileName
+                codeQualityReportDB.groupName = codeQualityReport.groupName
+                codeQualityReportDB
+            }
 
-            codeQualityReportDao.insert(codeQualityReportDB)
-        }
+        codeQualityReportDao.insert(codeQualityReportDBs)
     }
 
     override suspend fun fetchCodeQualityReports(publicId: PublicId): List<CodeQualityReport> =

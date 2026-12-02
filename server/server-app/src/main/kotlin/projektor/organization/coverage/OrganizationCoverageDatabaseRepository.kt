@@ -7,7 +7,7 @@ import org.jooq.impl.DSL.firstValue
 import org.jooq.impl.DSL.partitionBy
 import projektor.database.generated.Tables.*
 import projektor.server.api.PublicId
-import projektor.util.toInstantInDefaultZone
+import projektor.util.toInstantUtc
 
 class OrganizationCoverageDatabaseRepository(private val dslContext: DSLContext) : OrganizationCoverageRepository {
     override suspend fun findReposWithCoverage(orgName: String): List<RepositoryTestRun> =
@@ -37,7 +37,7 @@ class OrganizationCoverageDatabaseRepository(private val dslContext: DSLContext)
                     RepositoryTestRun(
                         repoName = record.get(GIT_METADATA.REPO_NAME),
                         publicId = PublicId(record.get(publicId)),
-                        createdTimestamp = record.get(createdTimestamp).toInstantInDefaultZone(),
+                        createdTimestamp = record.get(createdTimestamp).toInstantUtc(),
                         projectName = record.get(GIT_METADATA.PROJECT_NAME),
                         branchName = record.get(branchName),
                     )

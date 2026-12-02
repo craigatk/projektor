@@ -175,7 +175,7 @@ public class CodeCoverageFile extends TableImpl<CodeCoverageFileRecord> {
 
     @Override
     public List<Index> getIndexes() {
-        return Arrays.asList(Indexes.CODE_COVERAGE_FILE_CODE_COVERAGE_GROUP_ID_IDX, Indexes.CODE_COVERAGE_FILE_CODE_COVERAGE_RUN_ID_IDX);
+        return Arrays.asList(Indexes.CODE_COVERAGE_FILE_CODE_COVERAGE_GROUP_ID_IDX, Indexes.CODE_COVERAGE_FILE_CODE_COVERAGE_RUN_ID_IDX, Indexes.IDX_CODE_COVERAGE_FILE_STATS_ID);
     }
 
     @Override

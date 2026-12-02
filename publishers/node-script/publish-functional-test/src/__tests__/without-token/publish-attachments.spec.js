@@ -23,12 +23,14 @@ describe("Publishing attachments", () => {
         const testRunId = extractTestRunId(stdout);
         console.log("Test ID", testRunId);
 
-        const testRunSummaryResponse = await fetchTestRunSummary(
-          testRunId,
-          serverPort
-        );
-        expect(testRunSummaryResponse.status).toEqual(200);
-        expect(testRunSummaryResponse.data.id).toEqual(testRunId);
+        await waitForExpect(async () => {
+          const testRunSummaryResponse = await fetchTestRunSummary(
+            testRunId,
+            serverPort
+          );
+          expect(testRunSummaryResponse.status).toEqual(200);
+          expect(testRunSummaryResponse.data.id).toEqual(testRunId);
+        });
 
         await waitForExpect(async () => {
           const attachments = await fetchAttachments(testRunId, serverPort);

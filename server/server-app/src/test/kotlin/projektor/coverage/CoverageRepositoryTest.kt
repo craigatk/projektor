@@ -324,9 +324,42 @@ abstract class CoverageRepositoryTest : RepositoryTestCase() {
         expectThat(groups[0].totalStats.statementStat).isEqualTo(CoverageReportStat(0, 0))
     }
 
+    @Test
+    fun `when appending a file without a path to existing coverage group should not duplicate it`() {
+        val publicId = randomPublicId()
+        testRunGenerator.createTestRun(publicId, listOf())
+
+        val coverageReport =
+            CoverageReport(
+                "my-report",
+                CoverageReportStats(
+                    statementStat = CoverageReportStat(0, 0),
+                    lineStat = CoverageReportStat(0, 0),
+                    branchStat = CoverageReportStat(0, 0),
+                ),
+                null,
+            )
+
+        runBlocking {
+            coverageRepository.appendCoverageReport(
+                publicId,
+                coverageReport,
+                listOf(coverageFile("NoPath.kt", null, listOf(1, 2), 10), coverageFile("File1.kt", "path/File1.kt", listOf(3), 10)),
+            )
+            coverageRepository.appendCoverageReport(
+                publicId,
+                coverageReport,
+                listOf(coverageFile("NoPath.kt", null, listOf(2), 10), coverageFile("File1.kt", "path/File1.kt", listOf(3), 10)),
+            )
+        }
+
+        val files = runBlocking { coverageRepository.fetchCoverageFiles(publicId, "my-report") }
+        expectThat(files.map { it.fileName }.sorted()).isEqualTo(listOf("File1.kt", "NoPath.kt"))
+    }
+
     private fun coverageFile(
         fileName: String,
-        filePath: String,
+        filePath: String?,
         missedLines: List<Int>,
         totalLines: Int,
     ) = CoverageFile(

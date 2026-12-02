@@ -5,6 +5,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jooq.Configuration
 import org.jooq.DSLContext
+import org.jooq.Record
 import org.jooq.impl.DSL
 import org.jooq.impl.SQLDataType
 import org.slf4j.LoggerFactory
@@ -43,7 +44,8 @@ import projektor.testsuite.TestSuiteDatabaseRepository.Companion.testSuiteFields
 import projektor.testsuite.TestSuiteDatabaseRepository.Companion.testSuiteGroupFieldsToSelect
 import projektor.testsuite.TestSuiteDatabaseRepository.Companion.toTestSuite
 import projektor.util.lockUntilTransactionEnds
-import projektor.util.toInstantInDefaultZone
+import projektor.util.nextIds
+import projektor.util.toInstantUtc
 import java.math.BigDecimal
 import java.time.Duration
 import java.time.Instant
@@ -135,7 +137,9 @@ class TestRunDatabaseRepository(
                 val testRunDao = TestRunDao(configuration)
                 val testSuiteGroupDao = TestSuiteGroupDao(configuration)
 
-                val testRunDB = testRunDao.fetchOneByPublicId(publicId.id)
+                val testRunDB =
+                    testRunDao.fetchOneByPublicId(publicId.id)
+                        ?: throw IllegalStateException("Test run $publicId to append test suites to does not exist")
 
                 // The suites are numbered from startingIdx + 1, unless a concurrent append already used those indexes
                 val highestExistingIdx =
@@ -185,7 +189,9 @@ class TestRunDatabaseRepository(
         wallClockDuration: BigDecimal?,
     ): TestRunSummary {
         val testRunDao = TestRunDao(transactionContext.configuration())
-        val existingTestRun = testRunDao.fetchOneByPublicId(publicId.id)
+        val existingTestRun =
+            testRunDao.fetchOneByPublicId(publicId.id)
+                ?: throw IllegalStateException("Test run $publicId to update the summary of does not exist")
 
         val updatedWallClockDuration: BigDecimal = (existingTestRun.wallClockDuration ?: BigDecimal.ZERO) + (wallClockDuration ?: BigDecimal.ZERO)
 
@@ -215,24 +221,34 @@ class TestRunDatabaseRepository(
         testSuiteStartingIndex: Int,
         configuration: Configuration,
     ) {
-        val testSuiteDao = TestSuiteDao(configuration)
-        val testCaseDao = TestCaseDao(configuration)
-        val testFailureDao = TestFailureDao(configuration)
+        val transactionContext = DSL.using(configuration)
 
-        testSuites.forEachIndexed { testSuiteIdx, testSuite ->
-            val testSuiteDB = testSuite.toDB(testRunId, testGroupId, testSuiteStartingIndex + testSuiteIdx + 1)
-            testSuiteDao.insert(testSuiteDB)
-
-            testSuite.testCases.forEachIndexed { testCaseIdx, testCase ->
-                val testCaseDB = testCase.toDB(testSuiteDB.id, testCaseIdx + 1)
-                testCaseDao.insert(testCaseDB)
-
-                if (testCase.failure != null) {
-                    val testFailureDB = testCase.failure.toDB(testCaseDB.id)
-                    testFailureDao.insert(testFailureDB)
-                }
+        // The suite and case IDs are allocated up front so each table is inserted in one batch, rather than one
+        // round trip per row while the transaction holds its connection (and, for appends, the test run's lock)
+        val testSuiteIds = transactionContext.nextIds("test_suite_id_seq", testSuites.size)
+        val testSuiteDBs =
+            testSuites.mapIndexed { testSuiteIdx, testSuite ->
+                testSuite.toDB(testRunId, testGroupId, testSuiteStartingIndex + testSuiteIdx + 1).apply { id = testSuiteIds[testSuiteIdx] }
             }
-        }
+
+        val testCasesWithSuiteIds =
+            testSuites.zip(testSuiteDBs).flatMap { (testSuite, testSuiteDB) ->
+                testSuite.testCases.mapIndexed { testCaseIdx, testCase -> Triple(testCase, testSuiteDB.id, testCaseIdx + 1) }
+            }
+        val testCaseIds = transactionContext.nextIds("test_case_id_seq", testCasesWithSuiteIds.size)
+        val testCaseDBs =
+            testCasesWithSuiteIds.mapIndexed { i, (testCase, testSuiteId, testCaseIdx) ->
+                testCase.toDB(testSuiteId, testCaseIdx).apply { id = testCaseIds[i] }
+            }
+
+        val testFailureDBs =
+            testCasesWithSuiteIds.zip(testCaseDBs).mapNotNull { (testCaseWithSuiteId, testCaseDB) ->
+                testCaseWithSuiteId.first.failure?.toDB(testCaseDB.id)
+            }
+
+        TestSuiteDao(configuration).insert(testSuiteDBs)
+        TestCaseDao(configuration).insert(testCaseDBs)
+        TestFailureDao(configuration).insert(testFailureDBs)
     }
 
     private fun saveResultsMetadata(
@@ -339,22 +355,10 @@ class TestRunDatabaseRepository(
 
             val testRunSummary =
                 dslContext
-                    .select(
-                        TEST_RUN.PUBLIC_ID.`as`("id"),
-                        TEST_RUN.TOTAL_TEST_COUNT,
-                        TEST_RUN.TOTAL_PASSING_COUNT,
-                        TEST_RUN.TOTAL_SKIPPED_COUNT,
-                        TEST_RUN.TOTAL_FAILURE_COUNT,
-                        TEST_RUN.PASSED,
-                        TEST_RUN.CUMULATIVE_DURATION,
-                        TEST_RUN.AVERAGE_DURATION,
-                        TEST_RUN.SLOWEST_TEST_CASE_DURATION,
-                        TEST_RUN.CREATED_TIMESTAMP,
-                        TEST_RUN.WALL_CLOCK_DURATION,
-                    )
+                    .select(testRunSummaryFieldsToSelect)
                     .from(TEST_RUN)
                     .where(TEST_RUN.PUBLIC_ID.eq(publicId.id))
-                    .fetchOneInto(TestRunSummary::class.java)
+                    .fetchOne { it.toTestRunSummary() }
 
             span.end()
 
@@ -553,6 +557,40 @@ class TestRunDatabaseRepository(
     companion object {
         private fun testRunLockKey(publicId: PublicId) = "test-run:${publicId.id}"
 
+        val testRunSummaryFieldsToSelect =
+            listOf(
+                TEST_RUN.PUBLIC_ID,
+                TEST_RUN.TOTAL_TEST_COUNT,
+                TEST_RUN.TOTAL_PASSING_COUNT,
+                TEST_RUN.TOTAL_SKIPPED_COUNT,
+                TEST_RUN.TOTAL_FAILURE_COUNT,
+                TEST_RUN.PASSED,
+                TEST_RUN.CUMULATIVE_DURATION,
+                TEST_RUN.AVERAGE_DURATION,
+                TEST_RUN.SLOWEST_TEST_CASE_DURATION,
+                TEST_RUN.CREATED_TIMESTAMP,
+                TEST_RUN.WALL_CLOCK_DURATION,
+            )
+
+        /**
+         * A summary identified by the test run's public ID. Requires the [testRunSummaryFieldsToSelect].
+         * Mapped explicitly rather than with fetchInto so the created timestamp is read as UTC.
+         */
+        fun Record.toTestRunSummary() =
+            TestRunSummary(
+                id = get(TEST_RUN.PUBLIC_ID),
+                totalTestCount = get(TEST_RUN.TOTAL_TEST_COUNT),
+                totalPassingCount = get(TEST_RUN.TOTAL_PASSING_COUNT),
+                totalSkippedCount = get(TEST_RUN.TOTAL_SKIPPED_COUNT),
+                totalFailureCount = get(TEST_RUN.TOTAL_FAILURE_COUNT),
+                passed = get(TEST_RUN.PASSED),
+                cumulativeDuration = get(TEST_RUN.CUMULATIVE_DURATION),
+                averageDuration = get(TEST_RUN.AVERAGE_DURATION),
+                slowestTestCaseDuration = get(TEST_RUN.SLOWEST_TEST_CASE_DURATION),
+                createdTimestamp = get(TEST_RUN.CREATED_TIMESTAMP).toInstantUtc(),
+                wallClockDuration = get(TEST_RUN.WALL_CLOCK_DURATION),
+            )
+
         // The summary ID is the test run's internal row ID, not its public ID (see OBJECT_STORE_PLAN.md)
         private fun TestRunRecord.toTestRunSummaryWithRowId() =
             TestRunSummary(
@@ -565,7 +603,7 @@ class TestRunDatabaseRepository(
                 cumulativeDuration = cumulativeDuration,
                 averageDuration = averageDuration,
                 slowestTestCaseDuration = slowestTestCaseDuration,
-                createdTimestamp = createdTimestamp.toInstantInDefaultZone(),
+                createdTimestamp = createdTimestamp.toInstantUtc(),
                 wallClockDuration = wallClockDuration,
             )
     }

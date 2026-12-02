@@ -10,6 +10,7 @@ import projektor.server.api.PublicId
 import projektor.server.api.results.ResultsProcessingStatus
 import projektor.testrun.TestRunRepository
 import java.time.LocalDate
+import java.time.ZoneOffset
 
 class TestRunCleanupService(
     private val cleanupConfig: CleanupConfig,
@@ -26,7 +27,7 @@ class TestRunCleanupService(
         if (cleanupConfig.reportCleanupEnabled) {
             val maxReportAgeDays = cleanupConfig.maxReportAgeDays?.toLong() ?: 0
 
-            val createdBefore = LocalDate.now().minusDays(maxReportAgeDays)
+            val createdBefore = LocalDate.now(ZoneOffset.UTC).minusDays(maxReportAgeDays)
             val testRunsToCleanUp = testRunRepository.findTestRunsCreatedBeforeAndNotPinned(createdBefore)
 
             val cleanedUpTestRunIds =
