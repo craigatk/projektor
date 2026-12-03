@@ -1163,10 +1163,10 @@
   resolved "https://registry.yarnpkg.com/@standard-schema/utils/-/utils-0.3.0.tgz#3d5e608f16c2390c10528e98e59aef6bf73cae7b"
   integrity sha512-e7Mew686owMaPJVNNLs55PUvgz371nKgwsc4vxE49zsODpJEnxgxRo2y/OKrqueavXgZNMDVj3DdHFlaSAeU8g==
 
-"@storybook/builder-vite@11.0.1":
-  version "11.0.1"
-  resolved "https://registry.yarnpkg.com/@storybook/builder-vite/-/builder-vite-11.0.1.tgz#3a2bf30466af534a7e28e9bee400c900c02b4674"
-  integrity sha512-7aXqw/QTkgUmGpdWdjSXRsxkXXxWu3ZseVFojGrDJTVfQZX7aeJOA89vMEfHJRPNpIZb4WkUvE2D9XB33mO0nw==
+"@storybook/builder-vite@11.0.2":
+  version "11.0.2"
+  resolved "https://registry.yarnpkg.com/@storybook/builder-vite/-/builder-vite-11.0.2.tgz#7dcae296b2446a3402c05dee818808459ef232b8"
+  integrity sha512-uJBiXV8Jt+mmekGIWdpXQmlP9C0Fs6/bn5YMyOf6j0TBoQk/aHXD45RIXF+kr04iTJXFlzPOd+drcErQFvpSxA==
 
 "@storybook/global@^5.0.0":
   version "5.0.0"
@@ -1178,18 +1178,18 @@
   resolved "https://registry.yarnpkg.com/@storybook/icons/-/icons-2.1.0.tgz#edfc2450a39c5e780f28c6cbc49acd7bff59b41a"
   integrity sha512-Fxh9vYpX9bQqFeHRiY8h2ApeRGDzRSMLwJwNZ/AIRqnyOKHxRKL+yFe+ctEkVJmuptRE9u1Hrn8ZZNHyfDKKNg==
 
-"@storybook/react-vite@11.0.1":
-  version "11.0.1"
-  resolved "https://registry.yarnpkg.com/@storybook/react-vite/-/react-vite-11.0.1.tgz#0d50203719511e0bdf00b9e1bff273897444cb3e"
-  integrity sha512-AWEfkbd9VCjwVQNTQhl0oQTYUZ+2KIsc/Fn3dKwXg5FJgeZlegMLKgbowh8k3KsftJ4uzhf2QIEqTzUv4j0Paw==
+"@storybook/react-vite@11.0.2":
+  version "11.0.2"
+  resolved "https://registry.yarnpkg.com/@storybook/react-vite/-/react-vite-11.0.2.tgz#42bccf76ce43f34e3652b5f11edb602f6bfaec62"
+  integrity sha512-HIPmIrR3TWWBZXSaR5mvj0eecTgZBGN3wIWjXmDgQKK5qElUKOfdhIHIDNj5FXE17KVIgw03tciEjIwmWY9B1g==
   dependencies:
-    "@storybook/builder-vite" "11.0.1"
-    "@storybook/react" "11.0.1"
+    "@storybook/builder-vite" "11.0.2"
+    "@storybook/react" "11.0.2"
 
-"@storybook/react@11.0.1":
-  version "11.0.1"
-  resolved "https://registry.yarnpkg.com/@storybook/react/-/react-11.0.1.tgz#943c733d955f3bba127b495a20ea346b575dc8e1"
-  integrity sha512-syE5PtMGEL627KH211YXvbyd7NmQdePLnDM+DOQ/58AC10uzaw/Y6tkplpmErYbFi5oDq7qN7UsaLzrfq3uXvA==
+"@storybook/react@11.0.2":
+  version "11.0.2"
+  resolved "https://registry.yarnpkg.com/@storybook/react/-/react-11.0.2.tgz#dc923d646c08438df70161f796115b14500702c0"
+  integrity sha512-0lwCZcY5vW6B0hr0d77/uAySkmj1GavntXa63OcL2ydnnMN6QsSh33doOMpwN/CdKXRZCb8FeD+h3AcbjnFurA==
 
 "@tanstack/match-sorter-utils@8.19.4":
   version "8.19.4"
@@ -4189,10 +4189,10 @@ std-env@^4.3.0:
   resolved "https://registry.yarnpkg.com/std-env/-/std-env-4.3.0.tgz#4e7231b61fd83219aa7f76f71fa8818b07e41321"
   integrity sha512-OtU/EgQ1kIm5KwqQpBC6ZEMXrZRui11w8zgfTWp8cdO9B8OaPsbA8bTHO2P+HNo1VlUTGMVBwPhydu6poeXiag==
 
-storybook@11.0.1:
-  version "11.0.1"
-  resolved "https://registry.yarnpkg.com/storybook/-/storybook-11.0.1.tgz#d393409210ce369bb676b8407a4c9574c7e6dd26"
-  integrity sha512-QA5xKmWtVV3rEuz3DevLvSiluinVfEvOKhJZCXSg9D5/A/dkaegb2yPtS224mTKGafb7UfLUKp+iOvC2y9S6dg==
+storybook@11.0.2:
+  version "11.0.2"
+  resolved "https://registry.yarnpkg.com/storybook/-/storybook-11.0.2.tgz#657abb083d5679a71f6db77c027a0ef6b5a284c7"
+  integrity sha512-ds97oE8blz9HyWBpSxHe8e3jMMXKCbcOcYyypQ+pPno/jd1+iBaqIk7J9nc/NLtqPNO1XGvgFntBMIh5OJjcCQ==
   dependencies:
     "@storybook/global" "^5.0.0"
     "@storybook/icons" "^2.0.2"
