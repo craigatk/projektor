@@ -39,12 +39,12 @@ class OpenAIAnalysisClient(
         try {
             val chatCompletion = client.async().chat().completions().create(params).await()
 
-            val choices = chatCompletion.choices()
+            val choices = chatCompletion.choices().getOrNull().orEmpty()
 
             return if (choices.isNotEmpty()) {
-                val firstChoiceContent = choices[0].message().content()
+                val firstChoiceContent = choices[0].message().getOrNull()?.content()?.getOrNull()
 
-                firstChoiceContent.map { content -> TestFailureAnalysis(analysis = content, promptVersion = 1) }.getOrNull()
+                firstChoiceContent?.let { content -> TestFailureAnalysis(analysis = content, promptVersion = 1) }
             } else {
                 logger.info("No choices found in OpenAI test failure analysis response")
                 null
