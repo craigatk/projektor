@@ -4,6 +4,12 @@
 
 Full list of releases and the packaged server .jar file for each release at: https://github.com/craigatk/projektor/releases
 
+* v7.0.0
+  * BREAKING CHANGE: Projektor server is now built with Java 25 and requires Java 25+ to run (the Docker image now uses a Java 25 runtime)
+  * Fixing timestamps being shifted by the server's time zone offset when the server isn't running in UTC - timestamps are now always read and written as UTC
+  * Speeding up database persistence by batching inserts of test results, coverage, and code quality reports, and adding missing indexes that made cleanup deletes slow
+  * Limiting concurrent test case reads in object store persistence so one large history query can't use up all the server's IO threads
+  * Updating the OpenTelemetry Java agent to 2.33.1
 * v6.7.1
   * Fixing server startup crashes from conflicting BouncyCastle versions and when `MAX_PAYLOAD_SIZE` is set
   * Fixing uploads not being processed after an earlier upload failed, and scheduled jobs stopping after a failure
