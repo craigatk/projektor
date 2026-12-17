@@ -58,7 +58,7 @@
     "minimatch": "11.0.13"
   },
   "resolutions": {
-    "wrap-ansi": "10.0.2",
+    "wrap-ansi": "11.0.0",
     "string-width": "9.0.0"
   }
 }
