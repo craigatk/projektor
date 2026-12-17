@@ -16,7 +16,9 @@ jobs:
         with:
           java-version: 25
           distribution: 'temurin'
-          cache: 'gradle'
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
 
       - name: Gradle build
         env:
