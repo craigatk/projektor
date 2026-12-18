@@ -691,10 +691,10 @@
     prop-types "^15.8.1"
     react-is "^19.3.0"
 
-"@mui/x-date-pickers@9.19.0":
-  version "9.19.0"
-  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.19.0.tgz#bcab6283e17bb70476175aa289610b9164f69e10"
-  integrity sha512-lWYm4nzKpFe2Q1UPQxcTKGOo4ycqoHsak/h/sqnOMqAFxuM+e9IbwW/OBX7hyEqqFnjhTlqCtLFYjZs+d+AkFg==
+"@mui/x-date-pickers@9.20.0":
+  version "9.20.0"
+  resolved "https://registry.yarnpkg.com/@mui/x-date-pickers/-/x-date-pickers-9.20.0.tgz#4b0db871545608a3caccee3558e75360da679f5a"
+  integrity sha512-4ZxWPf79VLsEkOKA7D0aRwQlQdvAA753cdwXx6N+X/FvO8Fadw2Mfx3ita9QN3VT1n9b3zfUNf9qNUosQQ52xA==
   dependencies:
     "@babel/runtime" "^7.29.7 || ^8.0.0"
     "@mui/utils" "^9.6.0"
