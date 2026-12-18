@@ -44,7 +44,7 @@
     "rimraf": "6.1.5",
     "start-server-and-test": "3.0.13",
     "storybook": "11.0.7",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "typescript-plugin-css-modules": "5.3.1",
     "vite": "8.4.4",
     "vitest": "5.1.2",
