@@ -1681,10 +1681,10 @@ aws4@^1.8.0:
   resolved "https://registry.yarnpkg.com/aws4/-/aws4-1.13.2.tgz#0aa167216965ac9474ccfa83892cfb6b3e1e52ef"
   integrity sha512-lHe62zvbTB5eEABUVi/AwVh0ZKY9rMMDhmm+eeyuuUQbQ3+J+fONVQOZyj+DdrvD4BY33uYniyRJ4UJIaSKAfw==
 
-axios-cache-interceptor@1.13.0:
-  version "1.13.0"
-  resolved "https://registry.yarnpkg.com/axios-cache-interceptor/-/axios-cache-interceptor-1.13.0.tgz#813ac6de18a2aa163732de85ab37481d881b1ba3"
-  integrity sha512-qscHNPAgpBtnI8lJ9r4lwHu+W4gacx9qm3rgwFnbkKvhT4QHhdVDl8MFtyg/OEQpKB61PXdqMj1aY6t9/hOGEA==
+axios-cache-interceptor@1.13.2:
+  version "1.13.2"
+  resolved "https://registry.yarnpkg.com/axios-cache-interceptor/-/axios-cache-interceptor-1.13.2.tgz#d730b51bbea8005307b60fb795de1d54db716f16"
+  integrity sha512-noF1NxcnvlitzCTC+xggzNmwsJH65lg/X4N+md5Cn5SgiWJodkFxS4fy3gnslZzlFtvJy1lcMMFM0JEj4ZeJ5A==
   dependencies:
     cache-parser "^1.2.6"
     fast-defer "^1.1.9"
