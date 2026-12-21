@@ -41,7 +41,7 @@
     "process": "0.11.10",
     "projektor-publish": "3.13.16",
     "resize-observer-polyfill": "1.5.1",
-    "rimraf": "6.1.5",
+    "rimraf": "6.1.6",
     "start-server-and-test": "3.0.13",
     "storybook": "11.0.7",
     "typescript": "7.1.2",
