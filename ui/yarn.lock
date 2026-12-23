@@ -2048,10 +2048,10 @@ csstype@^3.0.2, csstype@^3.1.3, csstype@^3.2.2, csstype@^3.2.3:
   resolved "https://registry.yarnpkg.com/csstype/-/csstype-3.2.3.tgz#ec48c0f3e993e50648c86da559e2610995cf989a"
   integrity sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==
 
-cypress@16.6.0:
-  version "16.6.0"
-  resolved "https://registry.yarnpkg.com/cypress/-/cypress-16.6.0.tgz#2e19720c7ef5597f8de1e291f1c1d63d9ad28267"
-  integrity sha512-a/abeiS3Knz+V7WJU7pXGfgBoQTOP2T2Syq0y5pFStHZ7a92ojE0xw9v1L8fXCnUuPEsv+Hb300HRDPjizDKXw==
+cypress@16.7.0:
+  version "16.7.0"
+  resolved "https://registry.yarnpkg.com/cypress/-/cypress-16.7.0.tgz#aa1a65b4c57a85c42fd53f5b30728a9f7df6b5a2"
+  integrity sha512-GB/Zt4xxoQgnM5ha0nKusIQe8wZavYBY/KWxpaqiqP9TR5z/QcfgyTf4Vi6JXBdxy0Awhp4rciqPIlNdI0M+Dg==
   dependencies:
     "@cypress/request" "^4.0.0"
     "@cypress/xvfb" "^1.2.4"
