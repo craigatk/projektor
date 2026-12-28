@@ -2617,12 +2617,12 @@ glob-parent@^5.1.2:
   dependencies:
     is-glob "^4.0.1"
 
-glob@14.0.3, glob@15.0.15, glob@^15.0.9, glob@^7.1.6:
-  version "15.0.15"
-  resolved "https://registry.yarnpkg.com/glob/-/glob-15.0.15.tgz#04196c3bb5046373f195d47bf348ff5f7904e4fe"
-  integrity sha512-pCsvw1D5SH+xXpdQlJvTeWpC7KaiRK0B5odOKqhtRa5UgOOWlsfdT62vjwNqALiNhRpsy9EY9WhlkTmdtE2lZg==
+glob@14.0.3, glob@15.0.17, glob@^15.0.9, glob@^7.1.6:
+  version "15.0.17"
+  resolved "https://registry.yarnpkg.com/glob/-/glob-15.0.17.tgz#6c6f34f49d22eb20c858919019f08c5bfd79b9ae"
+  integrity sha512-ZClFXPgIQl/n2mIs2fLmWdbzqW73zXTxz3woo0+UkRHC+eN3HqP/y52rWgDtjjXdTJr/lG8gbExvZBAQKWvLHw==
   dependencies:
-    minimatch "^11.0.27"
+    minimatch "^11.0.28"
     path-scurry "^4.1.6"
 
 global-dirs@^3.0.0:
@@ -3302,10 +3302,10 @@ min-indent@^1.0.0:
   resolved "https://registry.yarnpkg.com/min-indent/-/min-indent-1.0.1.tgz#a63f681673b30571fbe8bc25686ae746eefa9869"
   integrity sha512-I9jwMn07Sy/IwOj3zVkVik2JTvgpaykDZEigL6Rx6N9LbMywwUSMtxET+7lVoDLLd3O3IXwJwvuuns8UB/HeAg==
 
-minimatch@^11.0.27:
-  version "11.0.27"
-  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.27.tgz#c7c1fc72b56474127b5fb64683ef9ec6e4777c13"
-  integrity sha512-HQaSFmoT5Cy7s1cXEk2XeYHHywac41rzs7TKboATQgUyaXmgEt+V+MEBknUdMkDTSaEdjUm4UPmOCrWUafR9/Q==
+minimatch@^11.0.28:
+  version "11.0.28"
+  resolved "https://registry.yarnpkg.com/minimatch/-/minimatch-11.0.28.tgz#397c2aa5f717d6be0d8b19a5e2b774178ee67845"
+  integrity sha512-jtXG/cRrI1RoEbBqbbMYLA/+rXk52vFbsbo5wW4+YnBnUwhQHbVT0/mPgdfwTlKq2m2MGRrWKELY/UomAaL0VQ==
   dependencies:
     "@isaacs/nonrecursive-glob-match" "^1.1.13"
     brace-expansion "^5.1.6"
