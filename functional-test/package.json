@@ -15,7 +15,7 @@
     "cypress": "16.7.0",
     "lodash": "4.18.1",
     "prettier": "3.10.3",
-    "rimraf": "6.1.6"
+    "rimraf": "6.1.7"
   },
   "resolutions": {
     "lodash": "4.18.1",
