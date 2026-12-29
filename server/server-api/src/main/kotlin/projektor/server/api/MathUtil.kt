@@ -1,7 +1,6 @@
 package projektor.server.api
 
 import java.math.BigDecimal
-import java.math.MathContext
 import java.math.RoundingMode
 
 object MathUtil {
@@ -10,8 +9,7 @@ object MathUtil {
         total: BigDecimal,
     ): BigDecimal =
         if (value > BigDecimal.ZERO && total > BigDecimal.ZERO) {
-            value.divide(total, MathContext(4, RoundingMode.HALF_DOWN))
-                .times(BigDecimal(100.00)).setScale(2, RoundingMode.HALF_DOWN)
+            value.movePointRight(2).divide(total, 2, RoundingMode.HALF_DOWN)
         } else {
             BigDecimal.ZERO
         }

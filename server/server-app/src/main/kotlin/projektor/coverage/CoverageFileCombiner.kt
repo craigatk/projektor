@@ -13,6 +13,8 @@ fun combineCoverageFiles(
 
     val updatedCoverageFiles =
         existingCoverageFiles.map { existingCoverageFile ->
+            if (existingCoverageFile.filePath == null) return@map existingCoverageFile
+
             val matchedIncomingCoverageFile = incomingCoverageFiles.find { it.filePath == existingCoverageFile.filePath }
 
             if (matchedIncomingCoverageFile != null) {
