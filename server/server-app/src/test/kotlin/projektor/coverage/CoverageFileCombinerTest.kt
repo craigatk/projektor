@@ -11,6 +11,19 @@ import strikt.assertions.isNotNull
 
 class CoverageFileCombinerTest {
     @Test
+    fun `should keep missed lines separate for files without paths`() {
+        val existing = createCoverageFile(null, arrayOf(1), CoverageStat(covered = 2, missed = 1))
+        val incoming = createCoverageFile(null, arrayOf(2), CoverageStat(covered = 2, missed = 1)).copy(fileName = "Other.kt")
+
+        val combined = combineCoverageFiles(listOf(existing), listOf(incoming))
+
+        expectThat(combined).hasSize(2)
+        expectThat(combined.first().missedLines).isEqualTo(arrayOf(1))
+        expectThat(combined.first().stats.lineStat.covered).isEqualTo(2)
+        expectThat(combined.last().missedLines).isEqualTo(arrayOf(2))
+    }
+
+    @Test
     fun `should add new files that do not currently exist`() {
         val existingCoverageFiles =
             listOf(
@@ -112,7 +125,7 @@ class CoverageFileCombinerTest {
     }
 
     private fun createCoverageFile(
-        filePath: String,
+        filePath: String?,
         missedLines: Array<Int>,
         lineStat: CoverageStat,
     ) = CoverageFile(
