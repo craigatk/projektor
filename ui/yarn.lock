@@ -4163,10 +4163,10 @@ sshpk@^1.18.0:
     safer-buffer "^2.0.2"
     tweetnacl "~0.14.0"
 
-start-server-and-test@3.0.13:
-  version "3.0.13"
-  resolved "https://registry.yarnpkg.com/start-server-and-test/-/start-server-and-test-3.0.13.tgz#bc52cd5ab613cd4567e739d35f380d9f645cce52"
-  integrity sha512-Zlgm0u/S+J9XOPljvr2M/cOWCG4BasrNLnBBr/rCK/EWmmTF2c5+P4CCALQNwwmJHovvgsS8aGlmze2ybYUn3g==
+start-server-and-test@3.0.14:
+  version "3.0.14"
+  resolved "https://registry.yarnpkg.com/start-server-and-test/-/start-server-and-test-3.0.14.tgz#0211205e46d546ad12dc44abbb5fb09ce1f4a1a8"
+  integrity sha512-O6zDpg8S/5Gsi7LgbML7U6N9BgbVJibuSGTSN6IGV0Y0iN2CzIa+yGAfgOJfWTrpjd+pkeecuac70BppUxMluA==
   dependencies:
     arg "5.0.2"
     check-more-types "2.24.0"
