@@ -4,6 +4,9 @@
 
 Full list of releases and the packaged server .jar file for each release at: https://github.com/craigatk/projektor/releases
 
+* v7.0.1
+  * Fixing line coverage being wrongly merged between files that don't have a file path when coverage from multiple reports is combined into one test run
+  * Fixing some coverage percentages being off by 0.01 because they were rounded twice
 * v7.0.0
   * BREAKING CHANGE: Projektor server is now built with Java 25 and requires Java 25+ to run (the Docker image now uses a Java 25 runtime)
   * Fixing timestamps being shifted by the server's time zone offset when the server isn't running in UTC - timestamps are now always read and written as UTC
