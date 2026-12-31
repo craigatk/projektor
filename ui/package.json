@@ -42,7 +42,7 @@
     "projektor-publish": "3.13.18",
     "resize-observer-polyfill": "1.5.1",
     "rimraf": "6.1.7",
-    "start-server-and-test": "3.0.13",
+    "start-server-and-test": "3.0.14",
     "storybook": "11.1.0",
     "typescript": "7.1.2",
     "typescript-plugin-css-modules": "5.3.1",
